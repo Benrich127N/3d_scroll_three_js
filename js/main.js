@@ -37,12 +37,57 @@ scene.add(light);
 camera.position.z = 5;
 
 // Animation Loop (from original index.html)
+
+// Zoom animation parameters
+let targetZoom = 5; // Default camera z position
+const zoomedInPosition = 3; // Closer position for zoom
+const zoomSpeed = 0.05; // Speed of zoom transition
+
+// Function to lerp (linearly interpolate) camera position
+function lerp(start, end, t) {
+  return start + (end - start) * t;
+}
+
+// Flag to track if zooming is active
+let isZooming = false;
+
+
+// Get all form input fields
+const inputs = document.querySelectorAll('#firstName, #lastName, #email, #phone');
+
+// Add focus event listeners to each input
+inputs.forEach(input => {
+  input.addEventListener('focus', () => {
+    targetZoom = zoomedInPosition; // Set target zoom position
+    isZooming = true; // Start zooming
+  });
+
+// Optional: Reset zoom on blur (when user leaves the field)
+  input.addEventListener('blur', () => {
+    targetZoom = 5; // Reset to original position
+    isZooming = true; // Start zooming out
+  });
+});
+
+
 function animate() {
   requestAnimationFrame(animate);
   earth.rotation.y += 0.002;
   earth.rotation.x += 0.002; 
   // spin Earth
   controls.update();
+
+if (isZooming) {
+    camera.position.z = lerp(camera.position.z, targetZoom, zoomSpeed);
+    // Stop zooming when close enough to target
+    if (Math.abs(camera.position.z - targetZoom) < 0.01) {
+      camera.position.z = targetZoom;
+      isZooming = false;
+    }
+  }
+
+
+
   renderer.render(scene, camera);
   
 }
